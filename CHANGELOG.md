@@ -1,3 +1,16 @@
+## 0.1.1 (2026-12-15)
+
+### 🚀 Features
+
+- **dsh-codex:** 分离直接协作和按步绑定的代码执行入口 ([dce89a2010](https://github.com/sparkjokerben/gooftoken/commit/dce89a2010))
+- **dsh-codex:** 适配命令、任务轮询、图片和目标工具 ([d7310ecd10](https://github.com/sparkjokerben/gooftoken/commit/d7310ecd10))
+- **dsh-codex:** 从固定快照生成行为提示词与协作约束 ([e503ec629f](https://github.com/sparkjokerben/gooftoken/commit/e503ec629f))
+- **dsh-codex:** 声明独立编程预设和作用域内的能力 ([4582410406](https://github.com/sparkjokerben/gooftoken/commit/4582410406))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.0 (2026-12-15)
 
 ### 🚀 Features
