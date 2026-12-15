@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Codex 编程模式",
+    "description": "发送首条消息前，在「Agent 预设」中选择 Codex · Code mode；任务开始后可在标题栏确认。用代码组合命令和文件操作，并直接提问与协作。沿用当前模型和权限，无需 Codex CLI。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

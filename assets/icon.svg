@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <title>Codex code mode</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+    <path stroke="#47779c" d="m12 12-6 6 6 6m12-12 6 6-6 6"/>
+    <path stroke="#299888" d="m20 9-4 18"/>
+  </g>
+</svg>
