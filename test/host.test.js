@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempDisposableSync, readFileSync, realpathSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
@@ -9,10 +10,11 @@ import { fileURLToPath } from 'node:url'
 const host = process.env.DSH_INSTALL_DIR && resolve(process.env.DSH_INSTALL_DIR)
 const required = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).engines.dsh
 const installed = host && existsSync(join(host, 'package.json')) && JSON.parse(readFileSync(join(host, 'package.json')))
-const compatible = installed?.name === '@deepseek-ai/dsh' && installed.version === required
+const compatible = installed?.name === '@deepseek-ai/dsh'
+  && createRequire(join(host, 'package.json'))('semver').satisfies(installed.version, required, { includePrerelease: true })
 
 test('DSH Host mounts codex, dispatches PTC and native calls, and isolates scopes', {
-  skip: compatible ? false : `Set DSH_INSTALL_DIR to a local @deepseek-ai/dsh@${required} installation`,
+  skip: compatible ? false : `Set DSH_INSTALL_DIR to a @deepseek-ai/dsh installation matching ${required}`,
 }, () => {
   const dir = mkdtempDisposableSync(join(tmpdir(), 'dsh-codex-host-'))
   try {

@@ -1,3 +1,13 @@
+## 0.1.2 (2026-12-17)
+
+### 🩹 Fixes
+
+- **dsh-codex:** 放宽 DSH 版本兼容范围至 0.3.x ([548283c6df](https://github.com/sparkjokerben/gooftoken/commit/548283c6df))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.1 (2026-12-15)
 
 ### 🚀 Features
