@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Codex code mode",
-    "description": "Before sending the first message, select Codex · Code mode from Agent presets. Confirm the preset in the session title after it starts. Compose shell and file operations in code, and call collaboration tools directly. Uses your DSH model and permissions without the Codex CLI.",
+    "title": "Codex coding presets",
+    "description": "Before the first message, choose Codex · PTC 模式 or Codex · 标准模式 in Agent presets. PTC 模式 composes tools in exec; 标准模式 exposes DSH native tools directly. Uses your DSH model and permissions without the Codex CLI.",
     "detail": "docs/DETAIL.md"
   }
 }

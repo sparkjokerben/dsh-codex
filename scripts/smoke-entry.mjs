@@ -31,6 +31,7 @@ if (!/^\d+\.\d+\.\d+/.test(manifest.version)) problems.push(`unexpected version:
 if (manifest.license !== 'Apache-2.0') problems.push('license must be Apache-2.0')
 if (manifest.private === true) problems.push('package must not be private')
 if (manifest.dsh?.bundle?.patch !== './cordis.patch.yml') problems.push('dsh.bundle.patch must be "./cordis.patch.yml"')
+if (manifest.exports?.['./direct'] !== './src/direct.js') problems.push('the direct plugin must be exported at ./direct')
 if (manifest.icon !== './assets/icon.svg' || manifest.exports?.['./icon'] !== './assets/icon.svg') {
   problems.push('icon must point at assets/icon.svg')
 }
@@ -44,7 +45,14 @@ if (entry !== undefined) {
   }
 }
 
-for (const name of ['src/index.js', 'src/program.js', 'src/prompt.js', 'src/sleep.js']) {
+const direct = await import(pathToFileURL(join(packageDir, 'src/direct.js')).href)
+if (typeof direct.apply !== 'function') problems.push('the direct plugin must export apply')
+if (!Array.isArray(direct.inject) || direct.inject.includes('tools') === false || direct.inject.includes('systemPrompt') === false) {
+  problems.push('the direct plugin inject must include tools and systemPrompt')
+}
+if (direct.inject.includes('ptcRuntime')) problems.push('the direct plugin must not inject ptcRuntime')
+
+for (const name of ['src/index.js', 'src/direct.js', 'src/program.js', 'src/prompt.js', 'src/sleep.js']) {
   const source = await readText(name)
   if (source === undefined) continue
   const leaked = source.match(/(?:from|import)\s*\(?\s*['"]@deepseek-ai\/[^'"]+['"]/g)

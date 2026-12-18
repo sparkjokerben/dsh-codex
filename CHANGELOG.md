@@ -1,3 +1,13 @@
+## 0.1.5 (2026-12-18)
+
+### 🚀 Features
+
+- **dsh-codex:** 拆分 PTC 与直接工具预设 ([19aa2f00a](https://github.com/sparkjokerben/gooftoken/commit/19aa2f00a))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.4 (2026-12-18)
 
 This was a version bump only for dsh-codex to align it with other projects, there were no code changes.

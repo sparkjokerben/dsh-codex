@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Codex 编程模式",
-    "description": "发送首条消息前，在「Agent 预设」中选择 Codex · Code mode；任务开始后可在标题栏确认。用代码组合命令和文件操作，并直接提问与协作。沿用当前模型和权限，无需 Codex CLI。",
+    "description": "发送首条消息前，在「Agent 预设」中选择 Codex · PTC 模式（更适合计划明确的任务）或 Codex · 标准模式（更适合开放式、研究型任务）。前者在 exec 中编排工具，后者直接调用 DSH 原生工具。沿用当前模型和权限，无需 Codex CLI。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

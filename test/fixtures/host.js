@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { prompt } from '../../src/prompt.js'
+import { prompt, directPrompt } from '../../src/prompt.js'
 
 const cwd = process.cwd()
 assert.equal(process.env.DSH_HOME, join(cwd, 'dsh'))
@@ -15,9 +15,10 @@ const { createLaunchEnvironmentSnapshot } = await import(pathToFileURL(requireHo
 // Use the SDK's Web-equivalent preset services without the stdio server or live reload.
 const patch = readFileSync(new URL('../../cordis.patch.yml', import.meta.url), 'utf8')
 const entry = new URL('../../src/index.js', import.meta.url).href
+const directEntry = new URL('../../src/direct.js', import.meta.url).href
 const disabled = ['sdk-app-startup', 'sdk-jsonrpc-server', 'schedule', 'hmr']
 writeFileSync('probe.yml', [
-  patch.replace('@gooftoken/dsh-codex', entry),
+  patch.replaceAll('@gooftoken/dsh-codex/direct', directEntry).replaceAll('@gooftoken/dsh-codex', entry),
   ...disabled.map(id => `- id: ${id}\n  disabled: true`),
 ].join('\n'))
 
@@ -59,34 +60,66 @@ async function call({ agent, toolStep }, name, args) {
 }
 
 try {
-  const codex = await mount('codex')
+  const ptc = await mount('codex-ptc')
+  const direct = await mount('codex')
   const standard = await mount('standard')
-  const personas = codex.sections.filter(section => section.name === 'deployment:persona-prefix')
+  const presets = await ctx.agentPresets.list()
+  assert.equal(presets.find(preset => preset.id === 'codex-ptc')?.name, 'Codex · PTC 模式')
+  assert.equal(presets.find(preset => preset.id === 'codex-ptc')?.description, '更适合计划明确的任务')
+  assert.equal(presets.find(preset => preset.id === 'codex-ptc')?.order, 8)
+  assert.equal(presets.find(preset => preset.id === 'codex')?.name, 'Codex · 标准模式')
+  assert.equal(presets.find(preset => preset.id === 'codex')?.description, '更适合开放式、研究型任务')
+  assert.equal(presets.find(preset => preset.id === 'codex')?.order, 9)
+  const inventory = await ctx.agentPresets.compositionInventory()
+  const ptcRows = inventory.find(preset => preset.id === 'codex-ptc')?.rows
+  const directRows = inventory.find(preset => preset.id === 'codex')?.rows
+  assert.equal(ptcRows?.length, directRows?.length)
+  assert.match(ptcRows?.[0]?.moduleName ?? '', /src\/index\.js$/)
+  assert.match(directRows?.[0]?.moduleName ?? '', /src\/direct\.js$/)
+  assert.deepEqual(directRows?.slice(1), ptcRows?.slice(1))
+  const personas = ptc.sections.filter(section => section.name === 'deployment:persona-prefix')
   assert.equal(personas.length, 1)
   assert.equal(personas[0].text, prompt.trim())
-  const sdk = codex.sections.find(section => section.name === 'codex:code-mode')
+  const sdk = ptc.sections.find(section => section.name === 'codex:code-mode')
   assert.match(sdk.text, /tools\.exec_command/)
   assert.match(sdk.text, /ALL_TOOLS/)
   assert.match(sdk.text, /interface ToolArgsMap/)
-  assert.ok(!codex.sections.some(section => section.name === 'tools:ptc-only'))
+  assert.ok(!ptc.sections.some(section => section.name === 'tools:ptc-only'))
   assert.ok(!standard.sections.some(section => section.name === 'codex:code-mode'))
   assert.ok(!standard.sections.some(section => section.text === prompt.trim()))
   assert.ok(standard.names.includes('read') && !standard.names.includes('exec'))
-  assert.ok(codex.names.includes('exec') && codex.names.includes('list_agents'))
-  assert.ok(!codex.names.includes('read') && !codex.names.includes('run_code'))
+  assert.ok(ptc.names.includes('exec') && ptc.names.includes('list_agents'))
+  assert.ok(!ptc.names.includes('read') && !ptc.names.includes('run_code'))
   for (const name of ['sleep', 'spawn_agent', 'subagent_fork', 'interrupt_agent', 'ask_user_question']) {
-    assert.ok(codex.names.includes(name), name)
+    assert.ok(ptc.names.includes(name), name)
   }
-  assert.equal((await call(codex, 'sleep', { duration_ms: 1 })).isError, false)
-  assert.equal((await call(codex, 'read', { file_path: 'probe.yml' })).isError, true)
+  const directPersonas = direct.sections.filter(section => section.name === 'deployment:persona-prefix')
+  assert.equal(directPersonas.length, 1)
+  assert.equal(directPersonas[0].text, directPrompt.trim())
+  assert.ok(!direct.sections.some(section => section.name === 'codex:code-mode'))
+  assert.ok(!direct.sections.some(section => ['tools:sdk', 'tools:ptc-only'].includes(section.name)))
+  for (const name of ['read', 'write', 'edit', 'apply_patch', 'read_image', 'glob', 'grep', 'job_list', 'job_output', 'job_kill', 'skill', 'present', 'create_goal', 'get_goal', 'update_goal', 'ask_user_question', 'spawn_agent', 'subagent_fork', 'list_agents', 'list_subagent_models', 'send_message', 'wait_agent', 'interrupt_agent', 'sleep']) {
+    assert.ok(direct.names.includes(name), name)
+  }
+  assert.ok(direct.names.includes(process.platform === 'win32' ? 'pwsh' : 'bash'))
+  assert.ok(!direct.names.includes('exec') && !direct.names.includes('run_code'))
+  assert.equal((await call(ptc, 'sleep', { duration_ms: 1 })).isError, false)
+  assert.equal((await call(direct, 'sleep', { duration_ms: 1 })).isError, false)
+  const directRead = await call(direct, 'read', { file_path: 'probe.yml' })
+  assert.equal(directRead.isError, false, directRead.text)
+  assert.match(directRead.text, /preset-codex-direct/)
+  const directExec = await call(direct, 'exec', { code: 'text(1)', description: 'Check direct mode' })
+  assert.equal(directExec.isError, true, directExec.text)
+  assert.match(directExec.text, /unknown tool "exec"/i)
+  assert.equal((await call(ptc, 'read', { file_path: 'probe.yml' })).isError, true)
   const unavailable = await call(standard, 'exec', { code: 'text(1)', description: 'Check isolation' })
   assert.equal(unavailable.isError, true, unavailable.text)
   assert.match(unavailable.text, /unknown tool "exec"/i)
 
-  const agents = await call(codex, 'list_agents', {})
+  const agents = await call(ptc, 'list_agents', {})
   assert.equal(agents.isError, false, agents.text)
   assert.ok(agents.value.agents.length > 0)
-  const exec = code => call(codex, 'exec', { code, description: 'Run probe' })
+  const exec = code => call(ptc, 'exec', { code, description: 'Run probe' })
   const catalog = await exec('text(ALL_TOOLS.map(tool => tool.name))')
   assert.equal(catalog.isError, false, catalog.text)
   const nested = JSON.parse(catalog.text)
@@ -103,18 +136,18 @@ try {
   assert.equal(existsSync('forbidden.txt'), false)
   assert.match(denied.text, /read-only|permission|denied|sandbox/i)
 
-  const restrict = codex.agent.ctx.tools.restrict({ deny: ['read'] })
+  const restrict = ptc.agent.ctx.tools.restrict({ deny: ['read'] })
   const withdrawn = await exec('text(await tools.read({file_path:"probe.yml"}))')
   assert.equal(withdrawn.isError, true, withdrawn.text)
-  const restricted = await step(codex.agent)
+  const restricted = await step(ptc.agent)
   restrict()
   const frozen = await call(restricted, 'exec', { code: 'text(typeof tools.read)', description: 'Check step bindings' })
   assert.equal(frozen.text.trim(), 'undefined')
 
-  ctx.permissionPresets.set(codex.agent.session, 'workspace-write')
-  ctx.approval.setPolicy(codex.agent, 'never')
+  ctx.permissionPresets.set(ptc.agent.session, 'workspace-write')
+  ctx.approval.setPolicy(ptc.agent, 'never')
   const run = async code => {
-    const result = await call(await step(codex.agent), 'exec', { code, description: 'Test workspace operations' })
+    const result = await call(await step(ptc.agent), 'exec', { code, description: 'Test workspace operations' })
     assert.equal(result.isError, false, result.text)
     return result.text
   }
@@ -126,6 +159,15 @@ try {
   assert.ok(job.session_id, JSON.stringify(job))
   const poll = await run(`text(await tools.write_stdin({session_id:${JSON.stringify(job.session_id)},chars:""}))`)
   assert.match(JSON.parse(poll).output, /done/)
+  ctx.permissionPresets.set(direct.agent.session, 'workspace-write')
+  ctx.approval.setPolicy(direct.agent, 'never')
+  const written = await call(await step(direct.agent), 'write', { file_path: 'direct.txt', content: 'direct-ok\n' })
+  assert.equal(written.isError, false, written.text)
+  assert.equal(readFileSync('direct.txt', 'utf8'), 'direct-ok\n')
+  const directPatch = '*** Begin Patch\n*** Add File: direct-patch.txt\n+patched\n*** End Patch'
+  const patched = await call(await step(direct.agent), 'apply_patch', { input: directPatch })
+  assert.equal(patched.isError, false, patched.text)
+  assert.equal(readFileSync('direct-patch.txt', 'utf8').trim(), 'patched')
   console.log('codex host probe passed')
 } finally {
   for (const handle of handles.reverse()) await handle.dispose()

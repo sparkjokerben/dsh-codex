@@ -13,7 +13,7 @@ const installed = host && existsSync(join(host, 'package.json')) && JSON.parse(r
 const compatible = installed?.name === '@deepseek-ai/dsh'
   && createRequire(join(host, 'package.json'))('semver').satisfies(installed.version, required, { includePrerelease: true })
 
-test('DSH Host mounts codex, dispatches PTC and native calls, and isolates scopes', {
+test('DSH Host mounts PTC and direct codex presets, dispatches calls, and isolates scopes', {
   skip: compatible ? false : `Set DSH_INSTALL_DIR to a @deepseek-ai/dsh installation matching ${required}`,
 }, () => {
   const dir = mkdtempDisposableSync(join(tmpdir(), 'dsh-codex-host-'))
