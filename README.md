@@ -1,6 +1,6 @@
 # @gooftoken/dsh-codex
 
-DeepSeek Harness 的 Codex 编程模式预设。基于 Codex CLI 0.177.4 的 `gpt-6.3-astra` Responses Lite 抓取快照，把行为规则和代码编排方式适配到 DSH 0.3.0-rc.3，不依赖 Codex CLI。
+DeepSeek Harness 的 Codex 编程模式预设。基于 Codex CLI 0.177.4 的 `gpt-6.3-astra` Responses Lite 抓取快照，把行为规则和代码编排方式适配到 DSH 0.3.0-rc.4，不依赖 Codex CLI。
 
 ## 安装
 
