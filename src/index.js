@@ -5,10 +5,11 @@ import { sleepTool } from './sleep.js'
 
 export const inject = ['tools', 'systemPrompt', 'ptcRuntime']
 
+// summary's preview/confirm handshake needs a step boundary, which a program cannot cross.
 const direct = new Set([
   'exec', 'sleep', 'ask_user_question', 'exit_plan_mode', 'cua_run_code',
   'spawn_agent', 'subagent_fork', 'list_subagent_models', 'list_agents',
-  'send_message', 'wait_agent', 'interrupt_agent',
+  'send_message', 'wait_agent', 'interrupt_agent', 'summary',
 ])
 
 // Read only the scoped source supplied by setRoot. Reading ctx.tools here would recurse.
@@ -20,7 +21,7 @@ function view(source, topLevel) {
   }
 }
 
-const description = `Run JavaScript with top-level await. Provide code and a short description of the action in the user's language. Use text(value) for output, image(value) for images. Local variables last one call. Await every operation. Use Promise.all for independent reads. Tool failures reject with ToolCallError. ALL_TOOLS is the current step's array of available tool names, descriptions and argument signatures. Call collaboration and user input tools directly, outside exec.`
+const description = `Run JavaScript with top-level await. Provide code and a short description of the action in the user's language. Use text(value) for output, image(value) for images. Local variables last one call. Await every operation. Use Promise.all for independent reads. Tool failures reject with ToolCallError. ALL_TOOLS is the current step's array of available tool names, descriptions and argument signatures. Call collaboration, user input, and context tools directly, outside exec.`
 
 function guidance(names) {
   const hints = ['## Code mode', 'Use exec for the following tools. Call them as await tools.name(args).']

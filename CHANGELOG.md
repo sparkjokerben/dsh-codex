@@ -1,3 +1,19 @@
+## 0.1.6 (2026-12-19)
+
+### 🚀 Features
+
+- **dsh-codex:** 提示词改为异步提问契约 ([40e9e22f7c](https://github.com/sparkjokerben/gooftoken/commit/40e9e22f7c))
+
+### 🩹 Fixes
+
+- **dsh-codex:** summary 不再绑定进 PTC 程序 ([36196cd625](https://github.com/sparkjokerben/gooftoken/commit/36196cd625))
+- **dsh-codex:** 提示词按 timeout 描述而非默认值承诺行为 ([88ebf39183](https://github.com/sparkjokerben/gooftoken/commit/88ebf39183))
+- **dsh-codex:** 适配双预设的异步提问规则 ([d1d9316afe](https://github.com/sparkjokerben/gooftoken/commit/d1d9316afe))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.5 (2026-12-18)
 
 ### 🚀 Features

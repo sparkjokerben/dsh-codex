@@ -40,6 +40,20 @@ test('uses DSH direct tools and JavaScript bindings without Codex-only interface
   assert.doesNotMatch(prompt, /functions\.\w|_async|fork_turns|followup_task|skills\.(list|read)|plugin:\/\/|app:\/\/|`\w+` channel/)
 })
 
+test('both presets allow independent work while a question is pending, never implicit approval', () => {
+  for (const text of [prompt, directPrompt]) {
+    assert.match(text, /call `ask_user_question` directly/)
+    assert.match(text, /pass `-1` when an answer or approval is required before you continue/)
+    assert.match(text, /omit it when the question can wait and follow the `timeout` description/)
+    assert.match(text, /When the schema has no `timeout` parameter, the call waits for the answer/)
+    assert.match(text, /30 seconds for a simple multiple-choice question/)
+    assert.match(text, /`pending`, continue useful work that does not depend on the answer and expect the reply later/)
+    assert.match(text, /Do not proceed with dependent work until you receive the required answer or approval/)
+    assert.match(text, /A skipped question is not approval\. Elapsed time is not an answer or approval\./)
+    assert.doesNotMatch(text, /This blocks until the call returns|Finish independent work before asking|request_user_input_async|send_message_to_user_async/)
+  }
+})
+
 test('direct tools variant calls DSH tools without PTC-only instructions', () => {
   for (const name of ['`skill` tool', 'ask_user_question', 'exit_plan_mode', 'spawn_agent', 'subagent_fork', 'list_agents', 'list_subagent_models', 'send_message', 'wait_agent', 'interrupt_agent']) {
     assert.ok(directPrompt.includes(name), name)

@@ -17,12 +17,14 @@ dsh plugin --profile web add @gooftoken/dsh-codex
 
 ## 使用
 
+两种模式均直接调用 `ask_user_question`。工具 schema 声明 `timeout` 时，需要答案或批准才能继续就传 `-1` 同步等待，可以等待时省略并按 `timeout` 描述处理（安装 `@gooftoken/dsh-async-ask` 后省略即立即返回 `pending`），想给用户留回答时间就传正数，例如简单多选题 30 秒。schema 没有 `timeout` 参数时调用会等待回答。收到 `pending` 后继续不依赖回答的工作，跳过或超时不代表批准。
+
 ### Codex · PTC 模式
 
 - `exec({code, description})` 通过 DSH PTC 运行 JavaScript。用 `text(ALL_TOOLS)` 查看当前步骤可用的工具和参数，用 `text(await tools.exec_command({cmd:"pwd"}))` 执行命令，用 `tools.apply_patch(patch)` 提交补丁。图片使用 DSH 句柄。
-- `sleep`、`ask_user_question`、`exit_plan_mode`、`spawn_agent`、`subagent_fork`、`list_agents`、`list_subagent_models`、`send_message`、`wait_agent`、`interrupt_agent` 可直接调用，不放进 `exec`。
+- `sleep`、`ask_user_question`、`exit_plan_mode`、`summary`、`spawn_agent`、`subagent_fork`、`list_agents`、`list_subagent_models`、`send_message`、`wait_agent`、`interrupt_agent` 可直接调用，不放进 `exec`。
 - 长命令可返回字符串 `session_id`。`tools.write_stdin({session_id, chars:""})` 只能轮询，不支持交互式 PTY 或非空输入。没有 Codex 的 `// @exec:` 调度和 `wait` 单元恢复接口。
-- `ask_user_question` 会等待回答，不是 Codex 的异步消息。目标沿用 DSH 的版本检查，不支持 Codex 的 token 预算。
+- 目标沿用 DSH 的版本检查，不支持 Codex 的 token 预算。
 
 ### Codex · 标准模式
 

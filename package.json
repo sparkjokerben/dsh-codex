@@ -1,6 +1,6 @@
 {
   "name": "@gooftoken/dsh-codex",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "DeepSeek Harness plugin: Codex-style coding presets with PTC and direct native tools.",
   "license": "Apache-2.0",
   "repository": {
