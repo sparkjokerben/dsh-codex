@@ -1,6 +1,6 @@
 {
   "name": "@gooftoken/dsh-codex",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "DeepSeek Harness plugin: Codex-style coding presets with PTC and direct native tools.",
   "license": "Apache-2.0",
   "repository": {
@@ -12,7 +12,7 @@
   "type": "module",
   "engines": {
     "node": ">=22.21.0",
-    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.2"
   },
   "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "codex", "code-mode", "ptc", "agent-preset"],
   "exports": {
