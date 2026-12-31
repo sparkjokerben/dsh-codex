@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Structural smoke check of the published bundle: manifest, inert Host entry,
- * locales, detail documents and icon.
+ * locales, and icon.
  */
 import { readFile, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -65,11 +65,9 @@ for (const locale of ['en', 'zh']) {
   if (text === undefined) continue
   try {
     const meta = JSON.parse(text).meta ?? {}
-    const expectedDetail = locale === 'zh' ? 'docs/DETAIL.zh.md' : 'docs/DETAIL.md'
     if (typeof meta.title !== 'string' || meta.title.trim() === '') problems.push(`${name}: meta.title must be non-empty`)
     if (typeof meta.description !== 'string' || meta.description.trim() === '') problems.push(`${name}: meta.description must be non-empty`)
-    if (meta.detail !== expectedDetail) problems.push(`${name}: meta.detail must be "${expectedDetail}"`)
-    else await stat(join(packageDir, meta.detail))
+    if (meta.detail !== undefined) problems.push(`${name}: meta.detail is not used without a verified feature image`)
   } catch (error) {
     problems.push(`${name} is invalid: ${error.message}`)
   }

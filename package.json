@@ -1,6 +1,6 @@
 {
   "name": "@gooftoken/dsh-codex",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "DeepSeek Harness plugin: Codex-style coding presets with PTC and direct native tools.",
   "license": "Apache-2.0",
   "repository": {
@@ -23,7 +23,7 @@
     "./icon": "./assets/icon.svg"
   },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "files": ["src", "cordis.patch.yml", "locale", "assets", "docs", "README.md", "LICENSE"],
+  "files": ["src", "cordis.patch.yml", "locale", "assets", "README.md", "LICENSE"],
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:run": "node --test test/*.test.js",
