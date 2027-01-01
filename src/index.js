@@ -5,14 +5,12 @@ import { sleepTool } from './sleep.js'
 
 export const inject = ['tools', 'systemPrompt', 'ptcRuntime']
 
-// summary's preview/confirm handshake needs a step boundary, which a program cannot cross.
 const direct = new Set([
   'exec', 'sleep', 'ask_user_question', 'exit_plan_mode', 'cua_run_code',
   'spawn_agent', 'subagent_fork', 'list_subagent_models', 'list_agents',
   'send_message', 'wait_agent', 'interrupt_agent', 'summary',
 ])
 
-// Read only the scoped source supplied by setRoot. Reading ctx.tools here would recurse.
 function view(source, topLevel) {
   const matches = name => direct.has(name) === topLevel
   return {
@@ -45,7 +43,6 @@ export function apply(ctx, { hostAnchor }) {
   const program = new PtcToolRegistry(ctx, { name: 'exec', host: 'bound', description })
   program.include(view(source, false))
 
-  // Decorate only our entry. Keep its identity, dynamic schema, guards and dispatch log.
   const entry = program.get('exec')
   const execute = entry.execute.bind(entry)
   entry.execute = (args, run) => {

@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-/**
- * Structural smoke check of the published bundle: manifest, inert Host entry,
- * locales, and icon.
- */
 import { readFile, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'

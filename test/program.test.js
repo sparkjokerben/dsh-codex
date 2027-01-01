@@ -3,7 +3,6 @@ import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import { wrapProgram } from '../src/program.js'
 
-// Run fixed test programs in a separate process; PTC bindings need not be enumerable.
 function execute(code, replies) {
   const bindings = Object.keys(replies).map(name => ({ name, description: `DSH ${name}` }))
   const input = `

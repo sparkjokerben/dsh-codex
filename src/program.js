@@ -1,4 +1,3 @@
-// This function is serialized into the PTC program, never invoked on the host.
 async function run(native, inspect, bindings, program) {
   const tools = Object.create(null)
   const catalog = new Map()
@@ -24,7 +23,7 @@ async function run(native, inspect, bindings, program) {
     return {
       wait,
       result(output, fields) {
-        const limit = tokens * 4 // Approximate, in addition to DSH's own limits.
+        const limit = tokens * 4
         return {
           output: output.length > limit ? `${output.slice(0, limit)}\n[output truncated]` : output,
           wall_time_seconds: (Date.now() - start) / 1000,

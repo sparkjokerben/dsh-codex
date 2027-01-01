@@ -1,3 +1,7 @@
+## 0.1.12 (2027-01-01)
+
+This was a version bump only for dsh-codex to align it with other projects, there were no code changes.
+
 ## 0.1.11 (2026-12-31)
 
 This was a version bump only for dsh-codex to align it with other projects, there were no code changes.

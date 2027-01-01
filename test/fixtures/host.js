@@ -12,7 +12,6 @@ const requireHost = createRequire(join(host, 'package.json'))
 const { runProfile } = await import(pathToFileURL(join(host, 'lib/profile-boot.js')))
 const { createLaunchEnvironmentSnapshot } = await import(pathToFileURL(requireHost.resolve('@deepseek-ai/dsh-launch-environment')))
 
-// Use the SDK's Web-equivalent preset services without the stdio server or live reload.
 const patch = readFileSync(new URL('../../cordis.patch.yml', import.meta.url), 'utf8')
 const entry = new URL('../../src/index.js', import.meta.url).href
 const directEntry = new URL('../../src/direct.js', import.meta.url).href
@@ -83,7 +82,6 @@ try {
   const sdk = ptc.sections.find(section => section.name === 'codex:code-mode')
   assert.match(sdk.text, /tools\.exec_command/)
   assert.match(sdk.text, /ALL_TOOLS/)
-  // 0.3 宿主渲染单一 ToolArgsMap；0.4 宿主按工具分节列出声明。
   assert.match(sdk.text, /interface ToolArgsMap|Available `run_code` tool/)
   assert.ok(!ptc.sections.some(section => section.name === 'tools:ptc-only'))
   assert.ok(!standard.sections.some(section => section.name === 'codex:code-mode'))
