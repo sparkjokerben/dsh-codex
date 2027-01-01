@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Codex coding presets",
-    "description": "Before the first message, choose Codex · PTC 模式 or Codex · 标准模式 in Agent presets. PTC 模式 composes tools in exec; 标准模式 exposes DSH native tools directly. Uses your DSH model and permissions without the Codex CLI."
+    "description": "Adds two Codex-style coding presets for DeepSeek Harness, one composing tool calls in JavaScript and one calling native tools directly."
   }
 }
